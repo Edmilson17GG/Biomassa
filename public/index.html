@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biomassa Portugal Leads</title>
+  <style>
+    :root {
+      --bg: #f4f7f3;
+      --panel: #ffffff;
+      --ink: #17231d;
+      --muted: #65756c;
+      --line: #dce7df;
+      --brand: #146c43;
+      --brand-2: #228b57;
+      --wood: #8a5a2b;
+      --soft: #eaf5ee;
+      --warn: #fff4d8;
+      --shadow: 0 18px 50px rgba(20, 70, 45, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(34, 139, 87, .15), transparent 34rem),
+        linear-gradient(180deg, #fbfdfb 0%, var(--bg) 55%, #edf4ee 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 0; }
+    .sub { margin: 6px 0 0; color: var(--muted); max-width: 760px; line-height: 1.45; }
+    .badge {
+      padding: 8px 12px;
+      background: var(--soft);
+      border: 1px solid #cfe7d7;
+      color: var(--brand);
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    main { padding: 0 22px 24px; }
+    .card {
+      background: rgba(255,255,255,.93);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .section { padding: 16px; }
+    .section + .section { border-top: 1px solid var(--line); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .field.wide { grid-column: span 2; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 800; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      padding: 10px 11px;
+      font: inherit;
+      outline: none;
+    }
+    textarea { min-height: 90px; resize: vertical; line-height: 1.4; }
+    input:focus, textarea:focus, select:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(34, 139, 87, .13); }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      background: var(--brand);
+      color: white;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.secondary { background: #445b4e; }
+    button.ghost { background: #edf3ef; color: var(--ink); }
+    button:disabled { opacity: .55; cursor: wait; }
+    .actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+    .status { margin-left: auto; color: var(--muted); font-size: 13px; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .kpi b { font-size: 25px; display: block; }
+    .kpi span { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .table-wrap { max-height: 520px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; }
+    th { position: sticky; top: 0; background: #f0f7f2; color: #385244; text-align: left; z-index: 1; }
+    tr.selected { background: #e9f8ee; outline: 2px solid #a8dfba; outline-offset: -2px; }
+    tr { cursor: pointer; }
+    .name { font-weight: 850; }
+    .muted { color: var(--muted); }
+    .chip { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: var(--warn); color: var(--wood); font-weight: 850; font-size: 12px; }
+    .split { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr); gap: 14px; margin-top: 16px; }
+    .message-box { min-height: 210px; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #173823;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: .16s ease;
+      pointer-events: none;
+      max-width: 420px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 940px) {
+      header { flex-direction: column; }
+      .grid, .split { grid-template-columns: 1fr; }
+      .field.wide { grid-column: span 1; }
+      .status { width: 100%; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Biomassa Portugal Leads</h1>
+      <p class="sub">Ferramenta V4 para mapear empresas portuguesas ligadas a biomassa, pellets de madeira, briquetes, lenha industrial e biocombustiveis solidos.</p>
+    </div>
+    <div class="badge" id="count">0 empresas</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="section">
+        <div class="grid">
+          <div class="field wide">
+            <label>Palavras-chave</label>
+            <textarea id="keywords">produção de pellets
+pellets de madeira
+fábrica de pellets
+biomassa
+fornecedor de biomassa
+briquetes de madeira
+biocombustíveis sólidos</textarea>
+            <div class="hint">Uma por linha ou separadas por virgula.</div>
+          </div>
+          <div class="field wide">
+            <label>Regiões Portugal</label>
+            <textarea id="regions">Lisboa
+Porto
+Braga
+Aveiro
+Coimbra
+Leiria
+Viseu
+Guarda
+Castelo Branco
+Santarém
+Setúbal
+Évora
+Faro</textarea>
+            <div class="hint">Deixa varias regiões para cobrir o pais aos poucos.</div>
+          </div>
+          <div class="field">
+            <label>Objectivo</label>
+            <input id="objective" type="number" min="1" max="500" value="100">
+          </div>
+          <div class="field">
+            <label>Profundidade</label>
+            <input id="pages" type="number" min="1" max="3" value="1">
+            <div class="hint">1 rapido. 2-3 mais completo, mais chamadas API.</div>
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <select id="requirePhone">
+              <option value="1">Com telefone apenas</option>
+              <option value="0">Todos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mensagem</label>
+            <select id="messageStyle">
+              <option value="parceria">Parceria</option>
+              <option value="direto">Direto comercial</option>
+              <option value="fornecedor">Fornecedor / compra</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="actions">
+          <button id="searchBtn">Pesquisar empresas</button>
+          <button class="secondary" id="messageBtn">Gerar mensagens PT</button>
+          <button class="ghost" id="exportBtn">Exportar CSV</button>
+          <div class="status" id="status">Pronto.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>Telefone</th>
+              <th>Região</th>
+              <th>Categoria</th>
+              <th>Site</th>
+              <th>Avaliações</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="card section">
+        <label>Mensagem da empresa seleccionada</label>
+        <textarea class="message-box" id="messageBox"></textarea>
+      </div>
+      <div class="card section">
+        <label>Detalhes</label>
+        <textarea class="message-box" id="detailsBox" readonly></textarea>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let leads = [];
+    let selected = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(text) {
+      return String(text || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    }
+
+    async function api(path, payload) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload || {})
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Erro desconhecido");
+      return data;
+    }
+
+    function setStatus(text) {
+      $("status").textContent = text;
+    }
+
+    function messageFor(lead) {
+      const style = $("messageStyle").value;
+      if (style === "direto") {
+        return `Bom dia, entro em contacto porque estou a mapear empresas em Portugal ligadas a biomassa e pellets de madeira.\\n\\nVi a ${lead.empresa} e gostaria de perceber se trabalham actualmente com producao, fornecimento ou distribuicao nesta area.\\n\\nPodemos falar rapidamente esta semana?`;
+      }
+      if (style === "fornecedor") {
+        return `Bom dia, estou a procurar empresas em Portugal que trabalhem com biomassa, pellets de madeira ou derivados.\\n\\nA ${lead.empresa} trabalha com producao ou fornecimento de pellets/biomassa? Se sim, poderia indicar-me a melhor pessoa para conversar?`;
+      }
+      return `Bom dia, estou a contactar algumas empresas portuguesas ligadas a biomassa e pellets de madeira para perceber possiveis oportunidades de parceria.\\n\\nVi a ${lead.empresa} em ${lead.regiao} e gostaria de saber se trabalham com producao de pellets, biomassa ou produtos relacionados com madeira.\\n\\nFaria sentido uma breve conversa?`;
+    }
+
+    function generateMessages() {
+      leads = leads.map(lead => ({ ...lead, mensagem: messageFor(lead) }));
+      render();
+      if (selected !== null) selectLead(selected);
+      toast("Mensagens geradas.");
+    }
+
+    function render() {
+      $("count").textContent = `${leads.length} empresas`;
+      const total = leads.length;
+      const withSite = leads.filter(l => l.site_web === "SIM").length;
+      const pellets = leads.filter(l => l.categoria === "pellets").length;
+      const phone = leads.filter(l => l.telefone).length;
+      $("kpis").innerHTML = `
+        <div class="kpi"><b>${total}</b><span>Total</span></div>
+        <div class="kpi"><b>${phone}</b><span>Com telefone</span></div>
+        <div class="kpi"><b>${withSite}</b><span>Com site</span></div>
+        <div class="kpi"><b>${pellets}</b><span>Categoria pellets</span></div>`;
+
+      const body = $("rows");
+      body.innerHTML = "";
+      leads.forEach((lead, idx) => {
+        const tr = document.createElement("tr");
+        if (idx === selected) tr.className = "selected";
+        tr.onclick = () => selectLead(idx);
+        tr.innerHTML = `
+          <td><div class="name">${escapeHtml(lead.empresa)}</div><div class="muted">${escapeHtml(lead.morada)}</div></td>
+          <td>${escapeHtml(lead.telefone)}</td>
+          <td>${escapeHtml(lead.regiao)}</td>
+          <td><span class="chip">${escapeHtml(lead.categoria)}</span></td>
+          <td>${escapeHtml(lead.site_web)}</td>
+          <td>${escapeHtml(lead.avaliacoes)}</td>
+          <td>${escapeHtml(lead.score)}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function selectLead(idx) {
+      selected = idx;
+      const lead = leads[idx];
+      $("messageBox").value = lead.mensagem || messageFor(lead);
+      $("detailsBox").value = [
+        `Empresa: ${lead.empresa}`,
+        `Telefone: ${lead.telefone}`,
+        `Região: ${lead.regiao}`,
+        `Categoria: ${lead.categoria}`,
+        `Site: ${lead.website || ""}`,
+        `Google Maps: ${lead.url_maps}`,
+        `Keyword: ${lead.keyword}`,
+        `Morada: ${lead.morada}`
+      ].join("\\n");
+      render();
+    }
+
+    function exportCsv() {
+      if (!leads.length) return toast("Sem dados para exportar.");
+      const headers = ["empresa","telefone","site_web","website","nota_google","avaliacoes","morada","regiao","keyword","categoria","score","url_maps","place_id","status","notas","mensagem"];
+      const lines = [headers.join(";")];
+      for (const lead of leads) {
+        lines.push(headers.map(h => `"${String(lead[h] ?? "").replaceAll('"', '""')}"`).join(";"));
+      }
+      const blob = new Blob(["\\ufeff" + lines.join("\\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `biomassa_portugal_${new Date().toISOString().slice(0,16).replace(/[-:T]/g, "")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    $("searchBtn").onclick = async () => {
+      try {
+        $("searchBtn").disabled = true;
+        setStatus("Pesquisa em curso...");
+        const data = await api("/api/search", {
+          keywords: $("keywords").value,
+          regions: $("regions").value,
+          objective: Number($("objective").value || 100),
+          pages: Number($("pages").value || 1),
+          requirePhone: $("requirePhone").value === "1"
+        });
+        leads = data.leads;
+        generateMessages();
+        selected = leads.length ? 0 : null;
+        if (selected !== null) selectLead(selected);
+        setStatus(`${data.count} empresas encontradas.`);
+      } catch (err) {
+        setStatus(err.message);
+        toast(err.message);
+      } finally {
+        $("searchBtn").disabled = false;
+      }
+    };
+
+    $("messageBtn").onclick = generateMessages;
+    $("exportBtn").onclick = exportCsv;
+    $("messageBox").oninput = () => {
+      if (selected !== null) leads[selected].mensagem = $("messageBox").value;
+    };
+
+    render();
+  </script>
+</body>
+</html>
